@@ -25,6 +25,10 @@ site/data/
 .env
 .env.*
 
+# Local agent rules & backend server
+AGENTS.md
+server/
+
 # OS / Editor
 .DS_Store
 Thumbs.db
