@@ -1,0 +1,13 @@
+[package]
+name = "tochka-skia"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+skia-safe = { version = "0.159", features = ["textlayout"] }
+winit = "0.30"
+softbuffer = "0.4"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+ureq = { version = "2.10", features = ["json"] }
+arboard = "3"

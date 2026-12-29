@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TochkaProduct — Админ-панель</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+      body { min-height: 100vh; }
+      .admin-wrap {
+        position: relative;
+        z-index: 2;
+        max-width: 1060px;
+        margin: 0 auto;
+        padding: 112px 24px 64px;
+      }
+      .auth-card {
+        max-width: 420px;
+        margin: 56px auto 0;
+        padding: 32px;
+        border-radius: 16px;
+        border: 1px solid var(--divider);
+        background: var(--surface-1);
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .auth-card h1 {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+      }
+      .auth-input {
+        height: 46px;
+        padding: 0 14px;
+        border-radius: 10px;
+        border: 1px solid var(--outline);
+        background: var(--bg);
+        color: #fff;
+        font-size: 14px;
+        outline: none;
+      }
+      .auth-input:focus { border-color: #fff; }
+      .auth-error { margin: 0; font-size: 13px; color: var(--bad); }
+      .admin-head {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 32px;
+        flex-wrap: wrap;
+      }
+      .admin-head h1 {
+        margin: 0;
+        font-size: clamp(32px, 4.5vw, 52px);
+        font-weight: 700;
+        letter-spacing: -0.035em;
+        line-height: 1;
+      }
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        border-block: 1px solid var(--divider);
+        margin-bottom: 32px;
+      }
+      .kpi-card {
+        padding: 28px 24px 28px 0;
+      }
+      .kpi-card + .kpi-card {
+        padding-left: 24px;
+        border-left: 1px solid var(--divider);
+      }
+      .kpi-card__label { font-size: 14px; color: var(--text-secondary); margin-bottom: 8px; }
+      .kpi-card__val {
+        font-size: 44px;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        font-variant-numeric: tabular-nums;
+      }
+      .chart-panel {
+        padding: 24px;
+        border-radius: 16px;
+        border: 1px solid var(--divider);
+        background: var(--surface-1);
+        margin-bottom: 24px;
+      }
+      .day-bars {
+        display: grid;
+        grid-template-columns: repeat(14, minmax(0, 1fr));
+        gap: 8px;
+        align-items: end;
+        height: 170px;
+        border-bottom: 1px solid var(--divider);
+        margin-top: 16px;
+      }
+      .day-bar {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-end;
+        height: 100%;
+        gap: 8px;
+      }
+      .day-bar__col {
+        width: 100%;
+        min-height: 3px;
+        border-radius: 4px 4px 0 0;
+        background: #fff;
+      }
+      .day-bar__col.is-zero { background: var(--surface-4); }
+      .day-bar__lbl { font-size: 11px; color: var(--text-tertiary); white-space: nowrap; }
+      .hidden { display: none !important; }
+      @media (max-width: 720px) {
+        .kpi-grid { grid-template-columns: 1fr; }
+        .kpi-card + .kpi-card { padding-left: 0; border-left: 0; border-top: 1px solid var(--divider); }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="nav">
+      <div class="container nav__inner">
+        <a href="/" class="brand">
+          <svg class="brand__mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="2.5" y="14.5" width="4.4" height="6.5" rx="0.4" fill="#FFFFFF" />
+            <rect x="9.8" y="11" width="4.4" height="10" rx="0.4" fill="#FFFFFF" />
+            <rect x="17.1" y="7.5" width="4.4" height="13.5" rx="0.4" fill="#FFFFFF" />
+            <circle cx="19.3" cy="3.6" r="2.2" fill="#D97757" />
+          </svg>
+          <span>TochkaProduct</span>
+        </a>
+        <div class="nav__actions">
+          <a href="/" class="btn btn--outline btn--sm">На сайт</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="admin-wrap">
+      <div class="auth-card" id="authCard">
+        <h1>Вход в панель.</h1>
+        <p style="margin: 0; font-size: 14px; color: var(--text-secondary);">
+          Введите токен доступа для просмотра статистики скачиваний.
+        </p>
+        <input type="password" id="tokenInput" class="auth-input" placeholder="Токен доступа" />
+        <p class="auth-error hidden" id="authError"></p>
+        <button type="button" class="btn btn--white" id="loginBtn">Войти</button>
+      </div>
+
+      <section id="dashboard" class="hidden">
+        <div class="admin-head">
+          <h1>Статистика.</h1>
+          <div style="display: flex; gap: 8px;">
+            <button type="button" class="btn btn--outline btn--sm" id="refreshBtn">Обновить</button>
+            <button type="button" class="btn btn--outline btn--sm" id="logoutBtn">Выйти</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-card__label">Всего скачиваний</div>
+            <div class="kpi-card__val" id="kpiTotal">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-card__label">Уникальных пользователей</div>
+            <div class="kpi-card__val" id="kpiUnique" style="color: var(--accent)">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-card__label">Сегодня</div>
+            <div class="kpi-card__val" id="kpiToday">0</div>
+          </div>
+        </div>
+
+        <div class="chart-panel">
+          <div style="display: flex; justify-content: space-between; align-items: baseline;">
+            <h2 style="margin: 0; font-size: 18px; font-weight: 600;">Скачивания за 14 дней</h2>
+            <span style="font-size: 13px; color: var(--text-tertiary);">UTC</span>
+          </div>
+          <div class="day-bars" id="dayBars"></div>
+        </div>
+
+        <div class="app-surface">
+          <div class="lots-toolbar">
+            <span style="font-size: 14px; font-weight: 600;">Последние скачивания</span>
+            <span class="tabular" style="font-size: 12px; color: var(--text-tertiary);" id="recentCount">0 записей</span>
+          </div>
+          <div class="lots-table-wrap">
+            <table class="lots-table">
+              <thead>
+                <tr>
+                  <th>Время (UTC)</th>
+                  <th>Клиент (хэш)</th>
+                  <th>Система / браузер</th>
+                  <th class="num">Файл</th>
+                </tr>
+              </thead>
+              <tbody id="recentTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      (() => {
+        const KEY = "tochka_admin_token";
+        const authCard = document.getElementById("authCard");
+        const dashboard = document.getElementById("dashboard");
+        const tokenInput = document.getElementById("tokenInput");
+        const authError = document.getElementById("authError");
+        const fmtInt = (n) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+
+        async function loadStats(token) {
+          const res = await fetch("/api/admin/stats", { headers: { Authorization: `Bearer ${token}` } });
+          if (!res.ok) throw new Error(res.status === 401 ? "Неверный токен доступа" : `Ошибка ${res.status}`);
+          return res.json();
+        }
+
+        function render(data) {
+          document.getElementById("kpiTotal").textContent = fmtInt(data.total_downloads || 0);
+          document.getElementById("kpiUnique").textContent = fmtInt(data.unique_downloads || 0);
+          document.getElementById("kpiToday").textContent = fmtInt(data.today_downloads || 0);
+
+          const byDay = data.by_day || {};
+          const days = [];
+          const now = new Date();
+          for (let i = 13; i >= 0; i--) {
+            const d = new Date(now);
+            d.setUTCDate(d.getUTCDate() - i);
+            const key = d.toISOString().slice(0, 10);
+            days.push({ key, label: key.slice(5), count: byDay[key] || 0 });
+          }
+          const maxC = Math.max(1, ...days.map((d) => d.count));
+          document.getElementById("dayBars").innerHTML = days
+            .map((d) => {
+              const h = d.count === 0 ? 3 : Math.max(10, Math.round((d.count / maxC) * 100));
+              return `<div class="day-bar" title="${d.key}: ${d.count}">
+                <span class="day-bar__col ${d.count === 0 ? "is-zero" : ""}" style="height: ${h}%"></span>
+                <span class="day-bar__lbl">${d.label}</span>
+              </div>`;
+            })
+            .join("");
+
+          const recent = data.recent || [];
+          document.getElementById("recentCount").textContent = `${recent.length} записей`;
+          document.getElementById("recentTbody").innerHTML = recent.length
+            ? recent.map((r) => `<tr>
+                <td class="tabular">${String(r.at || "").replace("T", " ").slice(0, 19)}</td>
+                <td class="tabular">${r.client || "—"}</td>
+                <td>${r.ua || "—"}</td>
+                <td class="num">${r.file || "—"}</td>
+              </tr>`).join("")
+            : `<tr><td colspan="4" style="color: var(--text-tertiary); text-align: center; padding: 28px;">Пока нет скачиваний</td></tr>`;
+        }
+
+        async function openWithToken(token) {
+          authError.classList.add("hidden");
+          try {
+            const data = await loadStats(token);
+            localStorage.setItem(KEY, token);
+            authCard.classList.add("hidden");
+            dashboard.classList.remove("hidden");
+            render(data);
+          } catch (e) {
+            localStorage.removeItem(KEY);
+            authCard.classList.remove("hidden");
+            dashboard.classList.add("hidden");
+            authError.textContent = e.message;
+            authError.classList.remove("hidden");
+          }
+        }
+
+        document.getElementById("loginBtn").addEventListener("click", () => {
+          const t = tokenInput.value.trim();
+          if (t) openWithToken(t);
+        });
+        tokenInput.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") document.getElementById("loginBtn").click();
+        });
+        document.getElementById("refreshBtn").addEventListener("click", () => {
+          const t = localStorage.getItem(KEY);
+          if (t) openWithToken(t);
+        });
+        document.getElementById("logoutBtn").addEventListener("click", () => {
+          localStorage.removeItem(KEY);
+          tokenInput.value = "";
+          dashboard.classList.add("hidden");
+          authCard.classList.remove("hidden");
+        });
+
+        const saved = localStorage.getItem(KEY);
+        if (saved) openWithToken(saved);
+      })();
+    </script>
+  </body>
+</html>

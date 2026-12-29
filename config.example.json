@@ -1,0 +1,21 @@
+{
+  "mode": "exbo",
+  "region": "ru",
+  "client_id": "",
+  "client_secret": "",
+  "exbo_token": "",
+  "watch_items": [],
+  "custom_api_url": "",
+  "poll_interval_sec": 5,
+  "filters": {
+    "min_profit": null,
+    "min_buyout": null,
+    "max_buyout": null,
+    "min_liquidity": null,
+    "max_liquidity": null
+  },
+  "sound_enabled": true,
+  "toast_duration_sec": 8,
+  "blocked_items": [],
+  "blocked_fingerprints": []
+}

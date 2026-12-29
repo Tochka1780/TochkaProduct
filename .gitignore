@@ -1,0 +1,30 @@
+# Build outputs
+target/
+skia_ui/target/
+installer/target/
+server/target/
+
+# Compiled binaries & installers (may embed local config)
+*.exe
+*.pdb
+*.d
+site/downloads/
+
+# Secrets & local runtime configs (NEVER commit EXBO API keys)
+config.json
+config.json.bak
+installer/config.default.json
+accounting.json
+crosshair.json
+sensitivity.json
+builds_saved.json
+builds_db_cache.json
+builds_extra_cache.json
+builds_icons/
+site/data/
+.env
+.env.*
+
+# OS / Editor
+.DS_Store
+Thumbs.db
