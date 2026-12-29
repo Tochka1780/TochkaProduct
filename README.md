@@ -30,6 +30,11 @@ cargo build --release --manifest-path skia_ui\Cargo.toml
 powershell -NoProfile -ExecutionPolicy Bypass -File "installer\build_skia_installer.ps1"
 ```
 
+## Участники
+
+- **Tochka1780** — автор и мейнтейнер
+- **Antigravity** — разработка, дизайн сайта, автообновления и релизы
+
 ## Примечание
 
 Неофициальный инструмент сообщества. Не связан с EXBO.
