@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 const APP_BYTES: &[u8] = include_bytes!("../../skia_ui/target/release/tochka-skia.exe");
-const DEFAULT_CFG_BYTES: &[u8] = include_bytes!("../config.default.json");
+const DEFAULT_CFG_BYTES: &[u8] = include_bytes!("../config.default.example.json");
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
 const APP_NAME: &str = "TochkaProduct (Skia)";
