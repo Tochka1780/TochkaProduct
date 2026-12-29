@@ -28,7 +28,6 @@ site/data/
 # Local agent rules & backend server
 AGENTS.md
 server/
-assets/icons/aigex-mark.svg
 
 # OS / Editor
 .DS_Store
